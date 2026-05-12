@@ -1,0 +1,20 @@
+[project]
+name = "cf-alert"
+version = "0.1.0"
+description = "Cloudflare monitoring Telegram bot"
+requires-python = ">=3.12"
+dependencies = [
+    "python-telegram-bot[job-queue]>=21.0",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "asyncpg>=0.29",
+    "cloudflare>=3.0",
+    "python-dotenv>=1.0",
+    "cryptography>=42.0",
+    "apscheduler>=3.10",
+    "httpx[socks]>=0.27",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

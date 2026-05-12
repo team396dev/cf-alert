@@ -1,0 +1,49 @@
+# NOTE: create a .env file next to this file with at minimum:
+#   TELEGRAM_TOKEN=<your bot token>
+#   ALERT_CHAT_ID=<your chat/user id>
+#   DATABASE_URL=postgresql+asyncpg://ucfalert:pwdcfalert@postgres:5432/dbcfalert
+#   TOKEN_ENCRYPTION_KEY=<generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())">
+#
+# Optional:
+#   SOCKS5_PROXY=socks5://user:password@host:port   (or socks5://host:port without auth)
+
+services:
+    bot:
+        build: .
+        container_name: cfalert-bot
+        restart: unless-stopped
+        env_file: .env
+        environment:
+            DATABASE_URL: postgresql+asyncpg://ucfalert:pwdcfalert@postgres:5432/dbcfalert
+        depends_on:
+            postgres:
+                condition: service_healthy
+        networks:
+            - cfalert-net
+
+    postgres:
+        image: postgres:16-alpine
+        container_name: cfalert-postgres
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: ucfalert
+            POSTGRES_PASSWORD: pwdcfalert
+            POSTGRES_DB: dbcfalert
+        ports:
+            - "5436:5432"
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U ucfalert -d dbcfalert"]
+            interval: 5s
+            timeout: 3s
+            retries: 5
+            start_period: 10s
+        networks:
+            - cfalert-net
+networks:
+    cfalert-net:
+        driver: bridge
+volumes:
+    postgres-data:
+        driver: local
